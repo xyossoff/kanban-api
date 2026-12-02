@@ -1,11 +1,6 @@
-const express = require("express");
-const board = require("./board");
-
-const app = express();
-app.use(express.json());
+const { createBoard } = require("./board");
+const board = createBoard();
 
 app.get("/board", (req, res) => {
-  res.json(board.tbl);
+  res.json(board.getBoard());
 });
-
-module.exports = app;

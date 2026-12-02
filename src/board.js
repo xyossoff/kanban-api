@@ -1,60 +1,74 @@
-const tbl = {
-  "À faire": [
-    { id: 1, titre: "Apprendre le TS" },
-    { id: 2, titre: "Lire la doc Claude" },
-  ],
-  "En cours": [
-    { id: 3, titre: "Apprendre le JS" }
-],
-  Terminé: [
-    { id: 4, titre: "Je sais cuisiner" }
-],
-};
+const { NotFoundError, ValidationError } = require("./error");
 
-// Ajoute une carte dans une colonne (modifie tbl).
-// + génère l'id de la carte à partir de l'id max existant dans tbl.
-function addTask(tbl, cln, titre) {
-  if (!tbl[cln]) {
-    throw new Error(`Colonne inconnue : « ${cln} »`);
+function createBoard() {
+  const colonnes = {
+    "À faire": [],
+    "En cours": [],
+    Terminé: [],
+  };
+
+  function toutesLesCartes() {
+    return Object.values(colonnes).flat();
   }
 
-  const ids = Object.values(tbl).flat().map((task) => task.id);
-  const id = Math.max(0, ...ids) + 1;
-
-  const carte = { id, titre };
-  tbl[cln].push(carte);
-  return carte;
-}
-addTask(tbl, "À faire", "6 carte");
-
-// Déplace la carte `id` de `fromCln` vers `toCln` (modifie tbl).
-function moveTask(tbl, fromCln, toCln, id) {
-  if (!tbl[fromCln] || !tbl[toCln]) {
-    throw new Error(`Colonne inconnue : « ${fromCln} » ou « ${toCln} »`);
+  function getBoard() {
+    return colonnes;
   }
 
-  const task = tbl[fromCln].find((t) => t.id === id);
-  if (!task) {
-    throw new Error(`Carte ${id} introuvable dans « ${fromCln} »`);
+  function addCard(colonne, titre) {
+    // 1. colonne inconnue ou titre vide -> throw new ValidationError(...)
+    if (!colonnes[colonne] || titre.trim() === "") {
+      throw new ValidationError(`Colonne inconnue : ${colonne}`);
+    }
+    // 2. id = plus grand id existant + 1
+    const id =
+      toutesLesCartes().length > 0
+        ? Math.max(...toutesLesCartes().map((c) => c.id)) + 1
+        : 1;
+    const carte = { id, titre };
+    colonnes[colonne].push(carte);
+    return carte;
   }
 
-  tbl[toCln].push(task);
-  tbl[fromCln] = tbl[fromCln].filter((t) => t.id !== id);
-}
-
-// Supprime la carte `id` d'une colonne (modifie tbl).
-function deleteTask(tbl, cln, id) {
-  tbl[cln] = tbl[cln].filter((task) => task.id !== id);
-}
-
-// Affiche les cartes de chaque colonne.
-function displayTasks(tbl) {
-  for (const cln in tbl) {
-    console.log(cln + ":");
-    tbl[cln].forEach((task) => {
-      console.log(`  - ${task.titre} (id: ${task.id})`);
-    });
+  function moveCard(id, versColonne) {
+    // 1. colonne d'arrivée inconnue -> ValidationError
+    if (!colonnes[versColonne]) {
+      throw new ValidationError(`Colonne inconnue : ${versColonne}`);
+    }
+    // 2. carte introuvable -> NotFoundError
+    const carte = toutesLesCartes().find((c) => c.id === id);
+    if (!carte) {
+      throw new NotFoundError(`Carte non trouvée : ${id}`);
+    }
+    // 3. retire la carte de sa colonne actuelle, ajoute-la dans versColonne
+    //    (tu ne connais pas la colonne de départ : à toi de la retrouver)
+    const colonneDepart = Object.keys(colonnes).find((c) =>
+      colonnes[c].includes(carte),
+    );
+    colonnes[colonneDepart] = colonnes[colonneDepart].filter(
+      (c) => c.id !== id,
+    );
+    colonnes[versColonne].push(carte);
+    // 4. renvoie la carte
+    return carte;
   }
+
+  function deleteCard(id) {
+    // carte introuvable -> NotFoundError
+    const carte = toutesLesCartes().find((c) => c.id === id);
+    if (!carte) {
+      throw new NotFoundError(`Carte non trouvée : ${id}`);
+    }
+    // sinon la retirer de sa colonne
+    const colonneDepart = Object.keys(colonnes).find((c) =>
+      colonnes[c].includes(carte),
+    );
+    colonnes[colonneDepart] = colonnes[colonneDepart].filter(
+      (c) => c.id !== id,
+    );
+  }
+
+  return { getBoard, addCard, moveCard, deleteCard };
 }
 
-module.exports = { tbl, addTask, moveTask, deleteTask, displayTasks };
+module.exports = { createBoard };
