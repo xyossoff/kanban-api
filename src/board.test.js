@@ -50,10 +50,3 @@ test("deleteCard lance NotFoundError pour un id inexistant", () => {
   const board = createBoard();
   assert.throws(() => board.deleteCard(999), NotFoundError);
 });
-// À écrire toi-même :
-// - addCard refuse un titre vide
-// - moveCard déplace une carte d'une colonne à l'autre
-// - moveCard lance NotFoundError pour un id inexistant
-// - moveCard lance ValidationError pour une colonne d'arrivée inconnue
-// - deleteCard supprime la carte
-// - deleteCard lance NotFoundError pour un id inexistant
