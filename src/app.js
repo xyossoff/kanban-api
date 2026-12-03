@@ -44,25 +44,20 @@ app.delete("/cards/:id", (req, res) => {
 
 // Gestionnaire d'erreurs central : Express le reconnaît à ses 4 paramètres.
 // eslint-disable-next-line no-unused-vars
+
+const STATUS = [
+  [ValidationError, 400],
+  [NotFoundError, 404],
+]
 app.use((err, req, res, next) => {
-  for (const [ErrorClass, status] of [
-    [ValidationError, 400],
-    [NotFoundError, 404],
-    [err, 500],
-  ]) {
-    if (err instanceof ErrorClass) {
-      const message =
-        status === 500 ? "Erreur interne du serveur" : err.message;
-      if (status === 500) {
-        console.error(err);
-      }
-      return res.status(status).json({ error: message });
-    }
+  const correspondance = STATUS.find(([Classe]) => err instanceof Classe);
+
+  if (correspondance) {
+    return res.status(correspondance[1]).json({ error: err.message });
   }
-  // ValidationError -> 400, NotFoundError -> 404, toute autre erreur -> 500
-  // dans tous les cas : res.status(...).json({ error: err.message })
-  // pour le 500, ne renvoie pas le vrai message (détail interne) :
-  // un texte générique, et console.error(err) pour le voir dans le terminal
+
+  console.error(err);
+  res.status(500).json({ error: "Erreur interne côter serveur"});
 });
 
 module.exports = app;
