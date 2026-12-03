@@ -17,8 +17,11 @@ function createBoard() {
 
   function addCard(colonne, titre) {
     // 1. colonne inconnue ou titre vide -> throw new ValidationError(...)
-    if (!colonnes[colonne] || titre.trim() === "") {
+    if (!Object.hasOwn(colonnes, colonne)) {
       throw new ValidationError(`Colonne inconnue : ${colonne}`);
+    }
+    if (typeof titre !== "string" || titre.trim() === "") {
+      throw new ValidationError("Le titre est obligatoire");
     }
     // 2. id = plus grand id existant + 1
     const id =
@@ -32,7 +35,7 @@ function createBoard() {
 
   function moveCard(id, versColonne) {
     // 1. colonne d'arrivée inconnue -> ValidationError
-    if (!colonnes[versColonne]) {
+    if (!Object.hasOwn(colonnes, versColonne)) {
       throw new ValidationError(`Colonne inconnue : ${versColonne}`);
     }
     // 2. carte introuvable -> NotFoundError

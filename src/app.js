@@ -1,6 +1,12 @@
 const express = require("express");
 const { createBoard } = require("./board");
 const { NotFoundError, ValidationError } = require("./error");
+const {
+  validate,
+  creerCarteSchema,
+  deplacerCarteSchema,
+  idSchema,
+} = require("./validation");
 
 const app = express();
 app.use(express.json());
@@ -11,34 +17,22 @@ app.get("/board", (req, res) => {
   res.json(board.getBoard());
 });
 
-app.post("/cards", (req, res) => {
+app.post("/cards", validate(creerCarteSchema, "body"), (req, res) => {
   const { column, title } = req.body;
-  const carte = board.addCard(column, title);
-  res.status(201).json(carte);
+  res.status(201).json(board.addCard(column, title));
 });
 
-app.patch("/cards/:id", (req, res) => {
-  // 1. id = Number(req.params.id) ; si ce n'est pas un entier
-  //    (Number.isInteger), throw new ValidationError(...)
-  if (!Number.isInteger(Number(req.params.id))) {
-    throw new ValidationError(`ID invalide : ${req.params.id}`);
-  }
-  // 2. la colonne d'arrivée est dans req.body.to
-  // 3. renvoie la carte déplacée avec res.json(...)
-  const id = Number(req.params.id);
-  const { to } = req.body;
-  const carte = board.moveCard(id, to);
-  res.json(carte);
-});
+app.patch(
+  "/cards/:id",
+  validate(idSchema, "params"),
+  validate(deplacerCarteSchema, "body"),
+  (req, res) => {
+    res.json(board.moveCard(req.params.id, req.body.to));
+  },
+);
 
-app.delete("/cards/:id", (req, res) => {
-  // même vérification de l'id, puis board.deleteCard(id)
-  // et réponds 204 avec res.status(204).end() (204 = succès sans contenu)
-  if (!Number.isInteger(Number(req.params.id))) {
-    throw new ValidationError(`ID invalide : ${req.params.id}`);
-  }
-  const id = Number(req.params.id);
-  board.deleteCard(id);
+app.delete("/cards/:id", validate(idSchema, "params"), (req, res) => {
+  board.deleteCard(req.params.id);
   res.status(204).end();
 });
 
@@ -48,7 +42,7 @@ app.delete("/cards/:id", (req, res) => {
 const STATUS = [
   [ValidationError, 400],
   [NotFoundError, 404],
-]
+];
 app.use((err, req, res, next) => {
   const correspondance = STATUS.find(([Classe]) => err instanceof Classe);
 
@@ -57,7 +51,7 @@ app.use((err, req, res, next) => {
   }
 
   console.error(err);
-  res.status(500).json({ error: "Erreur interne côter serveur"});
+  res.status(500).json({ error: "Erreur interne côter serveur" });
 });
 
 module.exports = app;
