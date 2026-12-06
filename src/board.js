@@ -7,6 +7,7 @@ function createBoard() {
     Terminé: [],
   };
 
+  let nextId = 1
   function toutesLesCartes() {
     return Object.values(colonnes).flat();
   }
@@ -24,10 +25,8 @@ function createBoard() {
       throw new ValidationError("Le titre est obligatoire");
     }
     // 2. id = plus grand id existant + 1
-    const id =
-      toutesLesCartes().length > 0
-        ? Math.max(...toutesLesCartes().map((c) => c.id)) + 1
-        : 1;
+    const id = nextId 
+    nextId++;
     const carte = { id, titre };
     colonnes[colonne].push(carte);
     return carte;
