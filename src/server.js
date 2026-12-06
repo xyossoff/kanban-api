@@ -1,18 +1,16 @@
-const { createApp } = require("./app");
+const path = require("node:path");
 const { createFileStorage } = require("./storage");
+const { createApp } = require("./app");
 
-async function startServer() {
-  const storage = createFileStorage("./data/board.json");
-  const initialState = await storage.load();
-
-  const app = createApp({ storage, initialState });
-
-  app.listen(3000, () => {
-    console.log("Server is running on port 3000");
-  });
+async function main() {
+  const storage = createFileStorage(path.join(__dirname, "..", "data", "board.json"));
+  const etatInitial = await storage.load();
+  createApp({ storage, initialState: etatInitial }).listen(3000, () =>
+    console.log("Server is running on port 3000"),
+  );
 }
 
-startServer().catch((err) => {
-  console.error("Impossible de démarrer le serveur :", err);
+main().catch((erreur) => {
+  console.error(erreur);
   process.exit(1);
 });

@@ -1,11 +1,10 @@
 const { test } = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { createFileStorage, createMemoryStorage } = require("./storage");
 
-// Crée un dossier temporaire pour le test, supprimé automatiquement à la fin.
 async function dossierTemporaire(t) {
   const dossier = await fs.mkdtemp(path.join(os.tmpdir(), "kanban-"));
   t.after(() => fs.rm(dossier, { recursive: true, force: true }));

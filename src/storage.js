@@ -7,11 +7,9 @@ function createFileStorage(chemin) {
       const texte = await fs.readFile(chemin, "utf8");
       return JSON.parse(texte);
     } catch (erreur) {
-      // fichier absent : premier lancement, ce n'est pas une erreur
       if (erreur.code === "ENOENT") {
         return null;
       }
-      // toute autre erreur (JSON corrompu, droits) : on la relance
       throw erreur;
     }
   }
@@ -26,7 +24,6 @@ function createFileStorage(chemin) {
   return { load, save };
 }
 
-// Stockage de secours : ne fait rien (par défaut et dans certains tests).
 function createMemoryStorage() {
   return { load: async () => null, save: async () => {} };
 }

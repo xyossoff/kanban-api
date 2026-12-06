@@ -1,4 +1,3 @@
-
 const express = require("express");
 const { createBoard } = require("./board");
 const { NotFoundError, ValidationError } = require("./error");
@@ -18,7 +17,6 @@ const STATUS = [
 function createApp({ storage = createMemoryStorage(), initialState } = {}) {
   const app = express();
   app.use(express.json());
-
 
   const board = createBoard(initialState);
 
