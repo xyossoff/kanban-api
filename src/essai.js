@@ -80,7 +80,7 @@ async function main() {
     title: "  Titre  ",
   });
   verifier("POST titre avec espaces", nettoye.status, 201);
-  verifier("POST titre nettoyé", nettoye.data.titre, "Titre");
+  verifier("POST titre nettoyé", nettoye.data.title, "Titre");
   await appel("DELETE", `/cards/${nettoye.data.id}`);
 
   console.log("\n--- PATCH ---");

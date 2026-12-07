@@ -50,10 +50,41 @@ test("deleteCard lance NotFoundError pour un id inexistant", () => {
   const board = createBoard();
   assert.throws(() => board.deleteCard(999), NotFoundError);
 });
-// À écrire toi-même :
-// - addCard refuse un titre vide
-// - moveCard déplace une carte d'une colonne à l'autre
-// - moveCard lance NotFoundError pour un id inexistant
-// - moveCard lance ValidationError pour une colonne d'arrivée inconnue
-// - deleteCard supprime la carte
-// - deleteCard lance NotFoundError pour un id inexistant
+
+test("createBoard restaure l'état sauvegardé et continue la séquence des identifiants", () => {
+  const savedState = {
+    nextId: 3,
+    columns: {
+      "À faire": [{ id: 1, title: "Carte conservée" }],
+      "En cours": [{ id: 2, title: "Carte en cours" }],
+      Terminé: [],
+    },
+  };
+  const board = createBoard(savedState);
+
+  assert.deepStrictEqual(board.getBoard(), savedState.columns);
+  assert.strictEqual(board.addCard("À faire", "Nouvelle carte").id, 3);
+});
+
+test("createBoard convertit les anciennes sauvegardes françaises", () => {
+  const board = createBoard({
+    nextId: 2,
+    colonnes: {
+      "À faire": [{ id: 1, titre: "Ancienne carte" }],
+      "En cours": [],
+      Terminé: [],
+    },
+  });
+
+  assert.deepStrictEqual(board.getBoard()["À faire"], [
+    { id: 1, title: "Ancienne carte" },
+  ]);
+  assert.deepStrictEqual(board.getState(), {
+    nextId: 2,
+    columns: {
+      "À faire": [{ id: 1, title: "Ancienne carte" }],
+      "En cours": [],
+      Terminé: [],
+    },
+  });
+});

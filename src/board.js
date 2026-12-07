@@ -1,76 +1,73 @@
 const { NotFoundError, ValidationError } = require("./error");
 
-function createBoard() {
-  const colonnes = {
-    "À faire": [],
-    "En cours": [],
-    Terminé: [],
-  };
+function createBoard(initialState) {
+  const savedColumns = initialState?.columns ?? initialState?.colonnes;
+  const columns = Object.fromEntries(
+    Object.entries(
+      savedColumns ?? {
+        "À faire": [],
+        "En cours": [],
+        Terminé: [],
+      },
+    ).map(([column, cards]) => [
+      column,
+      cards.map(({ titre, ...card }) => ({
+        ...card,
+        title: card.title ?? titre,
+      })),
+    ]),
+  );
 
-  let nextId = 1
-  function toutesLesCartes() {
-    return Object.values(colonnes).flat();
+  let nextId = initialState?.nextId ?? 1;
+  function removeCard(id) {
+    for (const [column, cards] of Object.entries(columns)) {
+      const card = cards.find((item) => item.id === id);
+
+      if (card) {
+        columns[column] = cards.filter((item) => item.id !== id);
+        return card;
+      }
+    }
+
+    throw new NotFoundError(`Carte non trouvée : ${id}`);
   }
 
   function getBoard() {
-    return colonnes;
+    return columns;
   }
 
-  function addCard(colonne, titre) {
-    // 1. colonne inconnue ou titre vide -> throw new ValidationError(...)
-    if (!Object.hasOwn(colonnes, colonne)) {
-      throw new ValidationError(`Colonne inconnue : ${colonne}`);
+  function addCard(column, title) {
+    if (!Object.hasOwn(columns, column)) {
+      throw new ValidationError(`Colonne inconnue : ${column}`);
     }
-    if (typeof titre !== "string" || titre.trim() === "") {
+    if (typeof title !== "string" || title.trim() === "") {
       throw new ValidationError("Le titre est obligatoire");
     }
-    // 2. id = plus grand id existant + 1
-    const id = nextId 
+    const id = nextId;
     nextId++;
-    const carte = { id, titre };
-    colonnes[colonne].push(carte);
-    return carte;
+    const card = { id, title };
+    columns[column].push(card);
+    return card;
   }
 
-  function moveCard(id, versColonne) {
-    // 1. colonne d'arrivée inconnue -> ValidationError
-    if (!Object.hasOwn(colonnes, versColonne)) {
-      throw new ValidationError(`Colonne inconnue : ${versColonne}`);
+  function moveCard(id, toColumn) {
+    if (!Object.hasOwn(columns, toColumn)) {
+      throw new ValidationError(`Colonne inconnue : ${toColumn}`);
     }
-    // 2. carte introuvable -> NotFoundError
-    const carte = toutesLesCartes().find((c) => c.id === id);
-    if (!carte) {
-      throw new NotFoundError(`Carte non trouvée : ${id}`);
-    }
-    // 3. retire la carte de sa colonne actuelle, ajoute-la dans versColonne
-    //    (tu ne connais pas la colonne de départ : à toi de la retrouver)
-    const colonneDepart = Object.keys(colonnes).find((c) =>
-      colonnes[c].includes(carte),
-    );
-    colonnes[colonneDepart] = colonnes[colonneDepart].filter(
-      (c) => c.id !== id,
-    );
-    colonnes[versColonne].push(carte);
-    // 4. renvoie la carte
-    return carte;
+    const card = removeCard(id);
+    columns[toColumn].push(card);
+    return card;
   }
 
   function deleteCard(id) {
-    // carte introuvable -> NotFoundError
-    const carte = toutesLesCartes().find((c) => c.id === id);
-    if (!carte) {
-      throw new NotFoundError(`Carte non trouvée : ${id}`);
-    }
-    // sinon la retirer de sa colonne
-    const colonneDepart = Object.keys(colonnes).find((c) =>
-      colonnes[c].includes(carte),
-    );
-    colonnes[colonneDepart] = colonnes[colonneDepart].filter(
-      (c) => c.id !== id,
-    );
+    removeCard(id);
   }
 
-  return { getBoard, addCard, moveCard, deleteCard };
+  function getState() {
+    return { nextId, columns };
+  }
+
+  return { getBoard, getState, addCard, moveCard, deleteCard };
 }
 
 module.exports = { createBoard };
